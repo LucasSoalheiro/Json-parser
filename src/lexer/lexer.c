@@ -1,9 +1,12 @@
 #include "lexer.h"
 
-void free_tokens(Token_list *token_list) {
-  for (size_t i = 0; i < token_list->count; i++) {
+void free_tokens(Token_list *token_list)
+{
+  for (size_t i = 0; i < token_list->count; i++)
+  {
     if (token_list->tokens[i].lexeme &&
-        token_list->tokens[i].token != TOKEN_EOF) {
+        token_list->tokens[i].token != TOKEN_EOF)
+    {
       free(token_list->tokens[i].lexeme);
     }
   }
@@ -11,65 +14,87 @@ void free_tokens(Token_list *token_list) {
   free(token_list);
 }
 
-bool is_value_delimeter(const char c) {
+bool is_value_delimeter(const char c)
+{
   return c == ',' || c == '}' || c == ']' || c == ' ' || c == '\t' ||
          c == '\n' || c == '\r' || c == '\0';
 }
-void next_valid(size_t *index, const char *text) {
-  while (!is_value_delimeter(text[*index + 1])) {
+void next_valid(size_t *index, const char *text)
+{
+  while (!is_value_delimeter(text[*index + 1]))
+  {
     (*index)++;
   }
 }
 
-bool is_valid_escape(const char c) {
+bool is_valid_escape(const char c)
+{
   return c == '"' || c == '\\' || c == '/' || c == 'b' || c == 'f' ||
          c == 'n' || c == 'r' || c == 't';
 }
 
-bool is_valid_number(const char *number) {
+bool is_valid_number(const char *number)
+{
   size_t i = 0;
-  if (number[i] == '-') {
+  if (number[i] == '-')
+  {
     i++;
   }
-  if (number[i] == '0') {
+  if (number[i] == '0')
+  {
     i++;
-    if (number[i] >= '0' && number[i] <= '9') {
+    if (number[i] >= '0' && number[i] <= '9')
+    {
       return false;
     }
-  } else if (number[i] >= '1' && number[i] <= '9') {
-    while (number[i] >= '0' && number[i] <= '9') {
+  }
+  else if (number[i] >= '1' && number[i] <= '9')
+  {
+    while (number[i] >= '0' && number[i] <= '9')
+    {
       i++;
     }
-  } else {
+  }
+  else
+  {
     return false;
   }
-  if (number[i] == '.') {
+  if (number[i] == '.')
+  {
     i++;
-    if (!(number[i] >= '0' && number[i] <= '9')) {
+    if (!(number[i] >= '0' && number[i] <= '9'))
+    {
       return false;
     }
-    while (number[i] >= '0' && number[i] <= '9') {
+    while (number[i] >= '0' && number[i] <= '9')
+    {
       i++;
     }
   }
-  if (number[i] == 'e' || number[i] == 'E') {
+  if (number[i] == 'e' || number[i] == 'E')
+  {
     i++;
-    if (number[i] == '+' || number[i] == '-') {
+    if (number[i] == '+' || number[i] == '-')
+    {
       i++;
     }
-    if (!(number[i] >= '0' && number[i] <= '9')) {
+    if (!(number[i] >= '0' && number[i] <= '9'))
+    {
       return false;
     }
-    while (number[i] >= '0' && number[i] <= '9') {
+    while (number[i] >= '0' && number[i] <= '9')
+    {
       i++;
     }
   }
   return number[i] == '\0';
 }
 
-char *null_token(const char *text, size_t *index) {
+char *null_token(const char *text, size_t *index)
+{
   if (strncmp(text + *index, "null", 4) == 0 &&
-      is_value_delimeter(text[*index + 4])) {
+      is_value_delimeter(text[*index + 4]))
+  {
     *index += 3;
     return strdup("null");
   }
@@ -77,15 +102,20 @@ char *null_token(const char *text, size_t *index) {
   return NULL;
 }
 
-char *string_token(const char *text, size_t *index) {
-  if (text[*index] != '\"') {
+char *string_token(const char *text, size_t *index)
+{
+  if (text[*index] != '\"')
+  {
     return NULL;
   }
   size_t end = *index + 1;
-  while (text[end] != '"') {
-    if (text[end] == '\\') {
+  while (text[end] != '"')
+  {
+    if (text[end] == '\\')
+    {
       end++;
-      if (!is_valid_escape(text[end])) {
+      if (!is_valid_escape(text[end]))
+      {
         return NULL;
       }
     }
@@ -94,24 +124,29 @@ char *string_token(const char *text, size_t *index) {
   (*index)++;
   size_t string_size = (end) - *index;
   char *string = (char *)malloc(string_size + 1);
-  if (string == NULL) {
+  if (string == NULL)
+  {
     return NULL;
   }
-  for (size_t i = 0; i < string_size; i++) {
+  for (size_t i = 0; i < string_size; i++)
+  {
     string[i] = text[*index];
     (*index)++;
   }
   string[string_size] = '\0';
   return string;
 }
-char *boolean_token(const char *text, size_t *index) {
+char *boolean_token(const char *text, size_t *index)
+{
   if (strncmp(text + *index, "true", 4) == 0 &&
-      is_value_delimeter(text[*index + 4])) {
+      is_value_delimeter(text[*index + 4]))
+  {
     *index += 3;
     return strdup("true");
   }
   if (strncmp(text + *index, "false", 5) == 0 &&
-      is_value_delimeter(text[*index + 5])) {
+      is_value_delimeter(text[*index + 5]))
+  {
 
     *index += 4;
     return strdup("false");
@@ -119,45 +154,55 @@ char *boolean_token(const char *text, size_t *index) {
   next_valid(index, text);
   return NULL;
 }
-char *number_token(const char *text, size_t *index) {
+char *number_token(const char *text, size_t *index)
+{
 
   size_t end = *index;
-  while (!is_value_delimeter(text[end])) {
+  while (!is_value_delimeter(text[end]))
+  {
     end++;
   }
   size_t number_size = end - *index;
   char *number = (char *)malloc(number_size + 1);
-  if (number == NULL) {
+  if (number == NULL)
+  {
     return NULL;
   }
-  for (size_t i = 0; i < number_size; i++) {
+  for (size_t i = 0; i < number_size; i++)
+  {
     number[i] = text[*index];
     (*index)++;
   }
   (*index)--;
   number[number_size] = '\0';
-  if (!is_valid_number(number)) {
+  if (!is_valid_number(number))
+  {
     free(number);
     return NULL;
   }
   return number;
 }
 
-Token_list *lexer(const char *text) {
+Token_list *lexer(const char *text)
+{
   Token_list *token_list = (Token_list *)malloc(sizeof(Token_list));
-  if (token_list == NULL) {
+  if (token_list == NULL)
+  {
     return NULL;
   }
   token_list->count = 0;
   token_list->capacity = strlen(text);
   token_list->tokens = (Token *)malloc(token_list->capacity * sizeof(Token));
-  if (!token_list->tokens) {
+  if (!token_list->tokens)
+  {
     free(token_list);
     return NULL;
   }
   char *lexeme_value;
-  for (size_t i = 0; i < token_list->capacity; i++) {
-    switch (text[i]) {
+  for (size_t i = 0; i < token_list->capacity; i++)
+  {
+    switch (text[i])
+    {
     case '{':
       token_list->tokens[token_list->count].token = TOKEN_OPEN_BRACE;
       token_list->tokens[token_list->count].lexeme = NULL;
@@ -244,19 +289,23 @@ Token_list *lexer(const char *text) {
   token_list->count++;
   return token_list;
 }
-void show_token_list(const Token_list *token_list) {
-  if (!token_list) {
+void show_token_list(const Token_list *token_list)
+{
+  if (!token_list)
+  {
     printf("Lista de tokens vazia (NULL).\n");
     return;
   }
 
   printf("--- TOKENS (Total: %zu) ---\n", token_list->count);
 
-  for (size_t i = 0; i < token_list->count; i++) {
+  for (size_t i = 0; i < token_list->count; i++)
+  {
     Token t = token_list->tokens[i];
     const char *type_str;
 
-    switch (t.token) {
+    switch (t.token)
+    {
     case TOKEN_NUMBER:
       type_str = "NUMBER";
       break;
