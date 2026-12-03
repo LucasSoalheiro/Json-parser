@@ -1,7 +1,10 @@
 #ifndef PARSER_H
 #define PARSER_H
-#include "../lexer/lexer.h"
+#include "./lexer.h"
 #include <stdbool.h>
+
+typedef struct JSON_value JSON_value;
+typedef struct JSON_pair JSON_pair;
 
 typedef enum JSON_type
 {
@@ -13,13 +16,7 @@ typedef enum JSON_type
     JSON_NULL,
 } JSON_type;
 
-typedef struct JSON_pair
-{
-    char *key;
-    JSON_value *value;
-} JSON_pair;
-
-typedef struct JSON_value
+struct JSON_value
 {
     char *key;
     union
@@ -37,11 +34,17 @@ typedef struct JSON_value
         struct
         {
             JSON_value **values;
-            size_t count
+            size_t count;
         } array;
 
     } as;
-} JSON_value;
+};
+
+struct JSON_pair
+{
+    char *key;
+    JSON_value *value;
+};
 
 typedef struct Parser
 {

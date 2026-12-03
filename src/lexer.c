@@ -1,4 +1,4 @@
-#include "lexer.h"
+#include "../include/lexer.h"
 
 void free_tokens(Token_list *token_list)
 {

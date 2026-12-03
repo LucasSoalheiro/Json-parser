@@ -1,4 +1,4 @@
-#include "parser/parser.h"
+#include "../include/parser.h"
 #include <stdio.h>
 int main() {
   FILE *file = fopen("level3.json", "r");
